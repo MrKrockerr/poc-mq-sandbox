@@ -1,0 +1,35 @@
+import datetime as dt
+
+import pytest
+
+from sandboxapp.dates import add_business_days, business_days_between, iso_week, parse_duration
+
+
+@pytest.mark.parametrize("text,seconds", [("1h", 3600), ("1h30m", 5400), ("45s", 45), ("2m5s", 125)])
+def test_parse_duration(text, seconds):
+    assert parse_duration(text) == seconds
+
+
+def test_business_days_full_week():
+    # Monday 14 Dec 2026 to Monday 21 Dec 2026
+    assert business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 21)) == 5
+
+
+def test_business_days_weekend_only():
+    assert business_days_between(dt.date(2026, 12, 19), dt.date(2026, 12, 21)) == 0
+
+
+def test_business_days_empty_range():
+    assert business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 14)) == 0
+
+
+def test_iso_week():
+    assert iso_week(dt.date(2026, 12, 14)) == 51
+
+
+def test_add_business_days_skips_weekend():
+    assert add_business_days(dt.date(2026, 12, 18), 1) == dt.date(2026, 12, 21)
+
+
+def test_add_zero_business_days():
+    assert add_business_days(dt.date(2026, 12, 18), 0) == dt.date(2026, 12, 18)
