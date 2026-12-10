@@ -1,0 +1,12 @@
+"""Synthetic PR dry2/0049 for the merge-queue POC. Generated; not meaningful code."""
+import os
+
+SEQ = 49
+
+
+def value() -> int:
+    return SEQ * 2
+
+
+def test_value():
+    assert value() == 98
