@@ -14,3 +14,7 @@ Run the tests:
 python -m pip install -e '.[test]'
 python -m pytest
 ```
+
+## Status
+
+Sandbox for a merge-queue throughput POC (December 2026).
