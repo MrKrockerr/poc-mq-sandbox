@@ -1,6 +1,13 @@
 import pytest
 
-from sandboxapp.textutils import reverse_words, slug, title_case, truncate, word_count
+from sandboxapp.textutils import (
+    reverse_words,
+    slug,
+    slugify,
+    title_case,
+    truncate,
+    word_count,
+)
 
 
 def test_slug_basic():
@@ -13,6 +20,30 @@ def test_slug_collapses_punctuation():
 
 def test_slug_empty():
     assert slug("") == ""
+
+
+def test_slugify_basic():
+    assert slugify("Hello World") == "hello-world"
+
+
+def test_slugify_collapses_punctuation():
+    assert slugify("a -- b!! c") == "a-b-c"
+
+
+def test_slugify_strips_leading_and_trailing_dashes():
+    assert slugify("--Hello--") == "hello"
+
+
+def test_slugify_unicode_accents():
+    assert slugify("Café déjà vu") == "cafe-deja-vu"
+
+
+def test_slugify_unicode_other_scripts():
+    assert slugify("Ñandú") == "nandu"
+
+
+def test_slugify_empty():
+    assert slugify("") == ""
 
 
 def test_truncate_short_text_unchanged():
