@@ -8,6 +8,7 @@ class Item:
     name: str
     price: float
     quantity: int = 0
+    low_stock_threshold: int | None = None
 
 
 @dataclass
@@ -15,12 +16,24 @@ class Inventory:
     items: dict[str, Item] = field(default_factory=dict)
     low_stock_threshold: int = 5
 
-    def add(self, name: str, price: float, quantity: int = 1) -> None:
+    def add(
+        self,
+        name: str,
+        price: float,
+        quantity: int = 1,
+        threshold: int | None = None,
+    ) -> None:
         if name in self.items:
             self.items[name].quantity += quantity
             self.items[name].price = price
+            if threshold is not None:
+                self.items[name].low_stock_threshold = threshold
         else:
-            self.items[name] = Item(name, price, quantity)
+            self.items[name] = Item(name, price, quantity, threshold)
+
+    def set_low_stock_threshold(self, name: str, threshold: int | None) -> None:
+        """Set (or clear, with None) a per-item low-stock threshold override."""
+        self.items[name].low_stock_threshold = threshold
 
     def remove(self, name: str, quantity: int = 1) -> None:
         if quantity > self.quantity(name):
@@ -37,12 +50,21 @@ class Inventory:
         return sum(i.price * i.quantity for i in self.items.values())
 
     def low_stock(self) -> list[str]:
-        return sorted(n for n, i in self.items.items() if i.quantity < self.low_stock_threshold)
+        return sorted(
+            n
+            for n, i in self.items.items()
+            if i.quantity < (i.low_stock_threshold if i.low_stock_threshold is not None else self.low_stock_threshold)
+        )
 
     def to_dict(self) -> dict:
         return {
             "items": {
-                name: {"name": item.name, "price": item.price, "quantity": item.quantity}
+                name: {
+                    "name": item.name,
+                    "price": item.price,
+                    "quantity": item.quantity,
+                    "low_stock_threshold": item.low_stock_threshold,
+                }
                 for name, item in self.items.items()
             },
             "low_stock_threshold": self.low_stock_threshold,
@@ -58,6 +80,7 @@ class Inventory:
                 "name",
                 "price",
                 "quantity",
+                "low_stock_threshold",
             }:
                 raise ValueError(f"invalid Item data for '{name}': {item_data!r}")
             items[name] = Item(**item_data)

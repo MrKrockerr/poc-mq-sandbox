@@ -85,8 +85,18 @@ def test_to_dict_shape():
     data = inv.to_dict()
     assert data == {
         "items": {
-            "apple": {"name": "apple", "price": 0.5, "quantity": 10},
-            "pear": {"name": "pear", "price": 1.0, "quantity": 2},
+            "apple": {
+                "name": "apple",
+                "price": 0.5,
+                "quantity": 10,
+                "low_stock_threshold": None,
+            },
+            "pear": {
+                "name": "pear",
+                "price": 1.0,
+                "quantity": 2,
+                "low_stock_threshold": None,
+            },
         },
         "low_stock_threshold": 5,
     }
@@ -107,3 +117,43 @@ def test_from_dict_invalid_item_raises():
         Inventory.from_dict(
             {"items": {"apple": {"name": "apple", "price": 0.5}}, "low_stock_threshold": 5}
         )
+
+
+def test_per_item_threshold_overrides_default():
+    inv = make()
+    inv.set_low_stock_threshold("apple", 15)
+    assert inv.low_stock() == ["apple", "pear"]
+
+
+def test_per_item_threshold_does_not_affect_other_items():
+    inv = make()
+    inv.set_low_stock_threshold("apple", 15)
+    inv.set_low_stock_threshold("pear", 1)
+    assert inv.low_stock() == ["apple"]
+
+
+def test_clearing_per_item_threshold_falls_back_to_default():
+    inv = make()
+    inv.set_low_stock_threshold("apple", 15)
+    inv.set_low_stock_threshold("apple", None)
+    assert inv.low_stock() == ["pear"]
+
+
+def test_add_with_threshold_sets_item_threshold():
+    inv = Inventory()
+    inv.add("apple", 0.5, 10, threshold=15)
+    assert inv.items["apple"].low_stock_threshold == 15
+    assert inv.low_stock() == ["apple"]
+
+
+def test_add_existing_item_updates_threshold_when_given():
+    inv = make()
+    inv.add("apple", 0.5, 0, threshold=1)
+    assert inv.items["apple"].low_stock_threshold == 1
+
+
+def test_add_existing_item_keeps_threshold_when_not_given():
+    inv = make()
+    inv.set_low_stock_threshold("apple", 1)
+    inv.add("apple", 0.5, 1)
+    assert inv.items["apple"].low_stock_threshold == 1
