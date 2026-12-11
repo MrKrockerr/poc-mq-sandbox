@@ -1,6 +1,13 @@
 """Small text helpers."""
 
 import re
+import unicodedata
+
+
+def slugify(text: str) -> str:
+    """Lowercase, ASCII-fold, and join runs of non-alphanumerics with '-'."""
+    folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "-", folded.lower()).strip("-")
 
 
 def slug(text: str) -> str:
