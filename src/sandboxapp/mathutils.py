@@ -34,12 +34,19 @@ def safe_div(a: float, b: float) -> float | None:
 
 
 def is_prime(n: int) -> bool:
-    """Return True when n is prime."""
+    """Return True when n is prime, using 6k±1 trial division."""
     if n < 2:
         return False
-    for d in range(2, int(n**0.5) + 1):
-        if n % d == 0:
+    if n < 4:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    d = 5
+    limit = int(n**0.5)
+    while d <= limit:
+        if n % d == 0 or n % (d + 2) == 0:
             return False
+        d += 6
     return True
 
 

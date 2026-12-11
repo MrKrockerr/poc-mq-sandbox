@@ -42,7 +42,21 @@ def test_safe_div_by_zero():
     assert safe_div(1, 0) is None
 
 
-@pytest.mark.parametrize("n,expected", [(0, False), (1, False), (2, True), (9, False), (97, True)])
+@pytest.mark.parametrize(
+    "n,expected",
+    [
+        (0, False),
+        (1, False),
+        (2, True),
+        (3, True),
+        (4, False),
+        (9, False),
+        (25, False),
+        (97, True),
+        (7919, True),
+        (999999937, True),
+    ],
+)
 def test_is_prime(n, expected):
     assert is_prime(n) is expected
 
