@@ -70,7 +70,18 @@ def test_truncate_word_boundary_short_text_unchanged():
     assert truncate("abc", 10, word_boundary=True) == "abc"
 
 
-@pytest.mark.parametrize("text,count", [("", 0), ("one", 1), ("one two  three", 3)])
+@pytest.mark.parametrize(
+    "text,count",
+    [
+        ("", 0),
+        ("one", 1),
+        ("one two  three", 3),
+        ("Hello, world!", 2),
+        ("don't stop", 2),
+        ("...", 0),
+        ("one, two, three.", 3),
+    ],
+)
 def test_word_count(text, count):
     assert word_count(text) == count
 
