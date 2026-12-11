@@ -4,13 +4,18 @@ import datetime as dt
 import re
 
 _UNITS = {"h": 3600, "m": 60, "s": 1}
+_DURATION_RE = re.compile(r"(\d+[hms])+")
 
 
 def parse_duration(text: str) -> int:
     """Parse strings like '1h30m' or '45s' into seconds.
 
-    Note: no input validation yet; unknown text yields 0.
+    Raises ValueError for empty, negative, or malformed input (e.g. '1x', 'h1').
     """
+    if not text:
+        raise ValueError("duration string must not be empty")
+    if not _DURATION_RE.fullmatch(text):
+        raise ValueError(f"invalid duration string: {text!r}; expected a format like '1h30m45s'")
     return sum(int(n) * _UNITS[u] for n, u in re.findall(r"(\d+)([hms])", text))
 
 

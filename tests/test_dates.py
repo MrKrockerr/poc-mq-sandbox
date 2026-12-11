@@ -10,6 +10,12 @@ def test_parse_duration(text, seconds):
     assert parse_duration(text) == seconds
 
 
+@pytest.mark.parametrize("text", ["", "1x", "h1", "-1h", "1h-30m", "abc", " 1h"])
+def test_parse_duration_invalid_raises(text):
+    with pytest.raises(ValueError):
+        parse_duration(text)
+
+
 def test_business_days_full_week():
     # Monday 14 Dec 2026 to Monday 21 Dec 2026
     assert business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 21)) == 5
