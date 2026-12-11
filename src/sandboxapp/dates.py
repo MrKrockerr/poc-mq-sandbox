@@ -2,6 +2,7 @@
 
 import datetime as dt
 import re
+from typing import Iterable, Optional
 
 _UNITS = {"h": 3600, "m": 60, "s": 1}
 _DURATION_RE = re.compile(r"(\d+[hms])+")
@@ -19,12 +20,15 @@ def parse_duration(text: str) -> int:
     return sum(int(n) * _UNITS[u] for n, u in re.findall(r"(\d+)([hms])", text))
 
 
-def business_days_between(start: dt.date, end: dt.date) -> int:
-    """Count Monday-Friday days in [start, end)."""
+def business_days_between(
+    start: dt.date, end: dt.date, holidays: Optional[Iterable[dt.date]] = None
+) -> int:
+    """Count Monday-Friday days in [start, end), excluding any dates in `holidays`."""
+    excluded = set(holidays) if holidays is not None else set()
     days = 0
     current = start
     while current < end:
-        if current.weekday() < 5:
+        if current.weekday() < 5 and current not in excluded:
             days += 1
         current += dt.timedelta(days=1)
     return days

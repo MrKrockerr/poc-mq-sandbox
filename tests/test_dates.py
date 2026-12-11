@@ -29,6 +29,32 @@ def test_business_days_empty_range():
     assert business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 14)) == 0
 
 
+def test_business_days_excludes_holidays():
+    assert (
+        business_days_between(
+            dt.date(2026, 12, 14),
+            dt.date(2026, 12, 21),
+            holidays=[dt.date(2026, 12, 16)],
+        )
+        == 4
+    )
+
+
+def test_business_days_holiday_on_weekend_has_no_effect():
+    assert (
+        business_days_between(
+            dt.date(2026, 12, 14),
+            dt.date(2026, 12, 21),
+            holidays=[dt.date(2026, 12, 19)],
+        )
+        == 5
+    )
+
+
+def test_business_days_no_holidays_defaults_to_none():
+    assert business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 21), holidays=None) == 5
+
+
 def test_iso_week():
     assert iso_week(dt.date(2026, 12, 14)) == 51
 
