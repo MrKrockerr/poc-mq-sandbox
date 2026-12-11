@@ -38,3 +38,27 @@ class Inventory:
 
     def low_stock(self) -> list[str]:
         return sorted(n for n, i in self.items.items() if i.quantity < self.low_stock_threshold)
+
+    def to_dict(self) -> dict:
+        return {
+            "items": {
+                name: {"name": item.name, "price": item.price, "quantity": item.quantity}
+                for name, item in self.items.items()
+            },
+            "low_stock_threshold": self.low_stock_threshold,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Inventory":
+        if not isinstance(data, dict) or set(data.keys()) != {"items", "low_stock_threshold"}:
+            raise ValueError(f"invalid Inventory data: {data!r}")
+        items = {}
+        for name, item_data in data["items"].items():
+            if not isinstance(item_data, dict) or set(item_data.keys()) != {
+                "name",
+                "price",
+                "quantity",
+            }:
+                raise ValueError(f"invalid Item data for '{name}': {item_data!r}")
+            items[name] = Item(**item_data)
+        return cls(items=items, low_stock_threshold=data["low_stock_threshold"])

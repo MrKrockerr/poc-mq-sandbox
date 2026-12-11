@@ -71,3 +71,39 @@ def test_low_stock_custom_threshold():
 
 def test_empty_inventory_value():
     assert Inventory().total_value() == 0
+
+
+def test_to_dict_from_dict_round_trip():
+    inv = make()
+    inv.low_stock_threshold = 3
+    restored = Inventory.from_dict(inv.to_dict())
+    assert restored == inv
+
+
+def test_to_dict_shape():
+    inv = make()
+    data = inv.to_dict()
+    assert data == {
+        "items": {
+            "apple": {"name": "apple", "price": 0.5, "quantity": 10},
+            "pear": {"name": "pear", "price": 1.0, "quantity": 2},
+        },
+        "low_stock_threshold": 5,
+    }
+
+
+def test_from_dict_missing_key_raises():
+    with pytest.raises(ValueError):
+        Inventory.from_dict({"items": {}})
+
+
+def test_from_dict_extra_key_raises():
+    with pytest.raises(ValueError):
+        Inventory.from_dict({"items": {}, "low_stock_threshold": 5, "extra": 1})
+
+
+def test_from_dict_invalid_item_raises():
+    with pytest.raises(ValueError):
+        Inventory.from_dict(
+            {"items": {"apple": {"name": "apple", "price": 0.5}}, "low_stock_threshold": 5}
+        )
