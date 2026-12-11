@@ -33,8 +33,9 @@ def truncate(text: str, width: int, suffix: str = "...", word_boundary: bool = F
 
 
 def word_count(text: str) -> int:
-    """Count whitespace-separated words."""
-    return len(text.split())
+    """Count words split on whitespace after stripping punctuation."""
+    stripped = re.sub(r"[^\w\s]", "", text, flags=re.UNICODE)
+    return len(stripped.split())
 
 
 def title_case(text: str) -> str:
