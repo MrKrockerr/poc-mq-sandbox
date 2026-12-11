@@ -58,6 +58,18 @@ def test_truncate_tiny_width():
     assert truncate("abcdef", 2) == ".."
 
 
+def test_truncate_word_boundary_keeps_whole_words():
+    assert truncate("hello world foo", 10, word_boundary=True) == "hello..."
+
+
+def test_truncate_word_boundary_no_whitespace_falls_back_to_hard_cut():
+    assert truncate("abcdefghij", 6, word_boundary=True) == "abc..."
+
+
+def test_truncate_word_boundary_short_text_unchanged():
+    assert truncate("abc", 10, word_boundary=True) == "abc"
+
+
 @pytest.mark.parametrize("text,count", [("", 0), ("one", 1), ("one two  three", 3)])
 def test_word_count(text, count):
     assert word_count(text) == count
