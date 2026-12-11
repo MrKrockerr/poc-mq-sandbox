@@ -10,64 +10,46 @@ from sandboxapp.textutils import (
 )
 
 
-def test_slug_basic():
-    assert slug("Hello World") == "hello-world"
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Hello World", "hello-world"),
+        ("a -- b!! c", "a-b-c"),
+        ("", ""),
+    ],
+)
+def test_slug(text, expected):
+    assert slug(text) == expected
 
 
-def test_slug_collapses_punctuation():
-    assert slug("a -- b!! c") == "a-b-c"
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Hello World", "hello-world"),
+        ("a -- b!! c", "a-b-c"),
+        ("--Hello--", "hello"),
+        ("Café déjà vu", "cafe-deja-vu"),
+        ("Ñandú", "nandu"),
+        ("", ""),
+    ],
+)
+def test_slugify(text, expected):
+    assert slugify(text) == expected
 
 
-def test_slug_empty():
-    assert slug("") == ""
-
-
-def test_slugify_basic():
-    assert slugify("Hello World") == "hello-world"
-
-
-def test_slugify_collapses_punctuation():
-    assert slugify("a -- b!! c") == "a-b-c"
-
-
-def test_slugify_strips_leading_and_trailing_dashes():
-    assert slugify("--Hello--") == "hello"
-
-
-def test_slugify_unicode_accents():
-    assert slugify("Café déjà vu") == "cafe-deja-vu"
-
-
-def test_slugify_unicode_other_scripts():
-    assert slugify("Ñandú") == "nandu"
-
-
-def test_slugify_empty():
-    assert slugify("") == ""
-
-
-def test_truncate_short_text_unchanged():
-    assert truncate("abc", 10) == "abc"
-
-
-def test_truncate_adds_suffix():
-    assert truncate("abcdefghij", 6) == "abc..."
-
-
-def test_truncate_tiny_width():
-    assert truncate("abcdef", 2) == ".."
-
-
-def test_truncate_word_boundary_keeps_whole_words():
-    assert truncate("hello world foo", 10, word_boundary=True) == "hello..."
-
-
-def test_truncate_word_boundary_no_whitespace_falls_back_to_hard_cut():
-    assert truncate("abcdefghij", 6, word_boundary=True) == "abc..."
-
-
-def test_truncate_word_boundary_short_text_unchanged():
-    assert truncate("abc", 10, word_boundary=True) == "abc"
+@pytest.mark.parametrize(
+    "text,width,word_boundary,expected",
+    [
+        ("abc", 10, False, "abc"),
+        ("abcdefghij", 6, False, "abc..."),
+        ("abcdef", 2, False, ".."),
+        ("hello world foo", 10, True, "hello..."),
+        ("abcdefghij", 6, True, "abc..."),
+        ("abc", 10, True, "abc"),
+    ],
+)
+def test_truncate(text, width, word_boundary, expected):
+    assert truncate(text, width, word_boundary=word_boundary) == expected
 
 
 @pytest.mark.parametrize(
