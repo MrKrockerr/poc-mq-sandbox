@@ -15,13 +15,21 @@ def slug(text: str) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
-def truncate(text: str, width: int, suffix: str = "...") -> str:
-    """Cut text to at most `width` characters, adding `suffix` when cut."""
+def truncate(text: str, width: int, suffix: str = "...", word_boundary: bool = False) -> str:
+    """Cut text to at most `width` characters, adding `suffix` when cut.
+
+    When `word_boundary` is True, the cut is pulled back to the last
+    whitespace boundary so no partial word is kept (falls back to a hard
+    cut if the truncated chunk has no whitespace to pull back to).
+    """
     if len(text) <= width:
         return text
     if width <= len(suffix):
         return suffix[:width]
-    return text[: width - len(suffix)] + suffix
+    cut = text[: width - len(suffix)]
+    if word_boundary and " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut + suffix
 
 
 def word_count(text: str) -> int:
