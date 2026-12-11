@@ -17,6 +17,22 @@ def test_wordcount_empty_file(tmp_path, capsys):
     assert capsys.readouterr().out.strip() == "0"
 
 
+def test_stats(tmp_path, capsys):
+    f = tmp_path / "a.txt"
+    f.write_text("one two three\nfour five\n", encoding="utf-8")
+    assert main(["stats", str(f)]) == 0
+    out = capsys.readouterr().out
+    assert out == "words: 5\nlines: 2\nchars: 24\n"
+
+
+def test_stats_empty_file(tmp_path, capsys):
+    f = tmp_path / "empty.txt"
+    f.write_text("", encoding="utf-8")
+    assert main(["stats", str(f)]) == 0
+    out = capsys.readouterr().out
+    assert out == "words: 0\nlines: 0\nchars: 0\n"
+
+
 def test_requires_command():
     with pytest.raises(SystemExit):
         main([])
