@@ -2,7 +2,13 @@ import datetime as dt
 
 import pytest
 
-from sandboxapp.dates import add_business_days, business_days_between, iso_week, parse_duration
+from sandboxapp.dates import (
+    add_business_days,
+    business_days_between,
+    humanize_duration,
+    iso_week,
+    parse_duration,
+)
 
 
 @pytest.mark.parametrize("text,seconds", [("1h", 3600), ("1h30m", 5400), ("45s", 45), ("2m5s", 125)])
@@ -65,3 +71,25 @@ def test_add_business_days_skips_weekend():
 
 def test_add_zero_business_days():
     assert add_business_days(dt.date(2026, 12, 18), 0) == dt.date(2026, 12, 18)
+
+
+@pytest.mark.parametrize(
+    "seconds,expected",
+    [
+        (0, "0s"),
+        (45, "45s"),
+        (60, "1m"),
+        (5400, "1h 30m"),
+        (3600, "1h"),
+        (183600, "2d 3h"),
+        (86400, "1d"),
+        (90061, "1d 1h"),
+    ],
+)
+def test_humanize_duration(seconds, expected):
+    assert humanize_duration(seconds) == expected
+
+
+def test_humanize_duration_negative_raises():
+    with pytest.raises(ValueError):
+        humanize_duration(-1)

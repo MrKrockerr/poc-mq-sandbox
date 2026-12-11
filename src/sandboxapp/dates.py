@@ -34,6 +34,25 @@ def business_days_between(
     return days
 
 
+def humanize_duration(seconds: int) -> str:
+    """Format a duration in seconds as a short string, e.g. '1h 30m', '45s', '2d 3h'.
+
+    Shows the two largest non-zero units. Raises ValueError for negative input.
+    """
+    if seconds < 0:
+        raise ValueError("duration must be non-negative")
+    if seconds == 0:
+        return "0s"
+    units = (("d", 86400), ("h", 3600), ("m", 60), ("s", 1))
+    parts = []
+    remaining = seconds
+    for suffix, size in units:
+        value, remaining = divmod(remaining, size)
+        if value:
+            parts.append(f"{value}{suffix}")
+    return " ".join(parts[:2])
+
+
 def iso_week(day: dt.date) -> int:
     """ISO week number of a date."""
     return day.isocalendar()[1]
