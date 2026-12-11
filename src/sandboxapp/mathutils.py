@@ -16,9 +16,14 @@ def mean(values: list[float]) -> float:
 
 
 def median(values: list[float]) -> float:
-    """Median of a list (odd lengths only are handled well for now)."""
+    """Median of a non-empty list; even lengths average the middle two."""
+    if not values:
+        raise ValueError("median of empty list")
     ordered = sorted(values)
-    return ordered[len(ordered) // 2]
+    mid = len(ordered) // 2
+    if len(ordered) % 2 == 0:
+        return (ordered[mid - 1] + ordered[mid]) / 2
+    return ordered[mid]
 
 
 def safe_div(a: float, b: float) -> float | None:
