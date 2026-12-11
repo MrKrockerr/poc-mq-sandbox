@@ -23,6 +23,10 @@ class Inventory:
             self.items[name] = Item(name, price, quantity)
 
     def remove(self, name: str, quantity: int = 1) -> None:
+        if quantity > self.quantity(name):
+            raise ValueError(
+                f"cannot remove {quantity} of '{name}'; only {self.quantity(name)} in stock"
+            )
         self.items[name].quantity -= quantity
 
     def quantity(self, name: str) -> int:

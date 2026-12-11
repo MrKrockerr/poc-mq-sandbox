@@ -1,3 +1,5 @@
+import pytest
+
 from sandboxapp.inventory import Inventory
 
 
@@ -28,6 +30,25 @@ def test_remove():
     inv = make()
     inv.remove("apple", 3)
     assert inv.quantity("apple") == 7
+
+
+def test_remove_more_than_in_stock_raises():
+    inv = make()
+    with pytest.raises(ValueError):
+        inv.remove("pear", 3)
+
+
+def test_remove_more_than_in_stock_leaves_quantity_unchanged():
+    inv = make()
+    with pytest.raises(ValueError):
+        inv.remove("pear", 3)
+    assert inv.quantity("pear") == 2
+
+
+def test_remove_exact_stock_allowed():
+    inv = make()
+    inv.remove("pear", 2)
+    assert inv.quantity("pear") == 0
 
 
 def test_quantity_missing_is_zero():
