@@ -60,3 +60,8 @@ def title_case(text: str) -> str:
 def reverse_words(text: str) -> str:
     """Reverse the order of words."""
     return " ".join(reversed(text.split()))
+
+
+def normalize_whitespace(text: str) -> str:
+    """Collapse runs of whitespace into a single space and strip the ends."""
+    return re.sub(r"\s+", " ", text).strip()

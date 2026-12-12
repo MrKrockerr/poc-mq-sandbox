@@ -1,6 +1,7 @@
 import pytest
 
 from sandboxapp.textutils import (
+    normalize_whitespace,
     reverse_words,
     slug,
     slugify,
@@ -109,3 +110,18 @@ def test_title_case_small_word_capitalised_at_start_and_end():
 
 def test_reverse_words():
     assert reverse_words("a b c") == "c b a"
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("  hello   world  ", "hello world"),
+        ("a\t\tb\n\nc", "a b c"),
+        ("already normal", "already normal"),
+        ("", ""),
+        ("   ", ""),
+        ("single", "single"),
+    ],
+)
+def test_normalize_whitespace(text, expected):
+    assert normalize_whitespace(text) == expected
