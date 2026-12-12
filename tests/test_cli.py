@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from sandboxapp.cli import main
@@ -8,6 +10,14 @@ def test_wordcount(tmp_path, capsys):
     f.write_text("one two three\nfour", encoding="utf-8")
     assert main(["wordcount", str(f)]) == 0
     assert capsys.readouterr().out.strip() == "4"
+
+
+def test_wordcount_json(tmp_path, capsys):
+    f = tmp_path / "a.txt"
+    f.write_text("one two three\nfour", encoding="utf-8")
+    assert main(["wordcount", str(f), "--json"]) == 0
+    out = capsys.readouterr().out.strip()
+    assert json.loads(out) == {"words": 4}
 
 
 def test_wordcount_empty_file(tmp_path, capsys):
