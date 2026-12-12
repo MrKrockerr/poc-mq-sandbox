@@ -12,6 +12,11 @@ def test_clamp_low_and_high():
     assert clamp(11, 0, 10) == 10
 
 
+def test_clamp_invalid_bounds_raises():
+    with pytest.raises(ValueError):
+        clamp(5, 10, 0)
+
+
 def test_mean():
     assert mean([1, 2, 3, 4]) == 2.5
 
