@@ -1,6 +1,7 @@
 """A tiny in-memory inventory."""
 
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 
 
 @dataclass
@@ -46,8 +47,12 @@ class Inventory:
         item = self.items.get(name)
         return item.quantity if item else 0
 
-    def total_value(self) -> float:
-        return sum(i.price * i.quantity for i in self.items.values())
+    def total_value(self) -> Decimal:
+        total = sum(
+            (Decimal(str(i.price)) * i.quantity for i in self.items.values()),
+            start=Decimal("0"),
+        )
+        return total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     def low_stock(self) -> list[str]:
         return sorted(

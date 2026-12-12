@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 
 from sandboxapp.inventory import Inventory
@@ -56,7 +58,19 @@ def test_quantity_missing_is_zero():
 
 
 def test_total_value():
-    assert make().total_value() == 7.0
+    assert make().total_value() == Decimal("7.00")
+
+
+def test_total_value_avoids_float_imprecision():
+    inv = Inventory()
+    inv.add("widget", 0.1, 3)
+    assert inv.total_value() == Decimal("0.30")
+
+
+def test_total_value_rounds_half_up_to_cents():
+    inv = Inventory()
+    inv.add("gadget", 0.125, 1)
+    assert inv.total_value() == Decimal("0.13")
 
 
 def test_low_stock():
@@ -70,7 +84,7 @@ def test_low_stock_custom_threshold():
 
 
 def test_empty_inventory_value():
-    assert Inventory().total_value() == 0
+    assert Inventory().total_value() == Decimal("0.00")
 
 
 def test_to_dict_from_dict_round_trip():
