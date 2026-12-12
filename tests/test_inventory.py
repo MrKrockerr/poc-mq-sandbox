@@ -213,3 +213,25 @@ def test_merge_does_not_mutate_other():
     other.add("apple", 0.5, 4)
     inv.merge(other)
     assert other.quantity("apple") == 4
+
+
+def test_search_by_prefix():
+    assert make().search("ap") == ["apple"]
+
+
+def test_search_is_case_insensitive():
+    assert make().search("AP") == ["apple"]
+
+
+def test_search_matches_multiple_sorted():
+    inv = make()
+    inv.add("apricot", 1.5, 1)
+    assert inv.search("ap") == ["apple", "apricot"]
+
+
+def test_search_empty_prefix_matches_all():
+    assert make().search("") == ["apple", "pear"]
+
+
+def test_search_no_match_returns_empty_list():
+    assert make().search("zz") == []
