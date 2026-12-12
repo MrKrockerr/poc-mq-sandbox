@@ -5,6 +5,8 @@ from collections.abc import Iterable
 
 def clamp(value: float, lo: float, hi: float) -> float:
     """Limit value to the range [lo, hi]."""
+    if lo > hi:
+        raise ValueError(f"lo ({lo!r}) must be <= hi ({hi!r})")
     return max(lo, min(hi, value))
 
 
