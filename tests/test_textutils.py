@@ -98,5 +98,14 @@ def test_title_case():
     assert title_case("hello wORLD") == "Hello World"
 
 
+def test_title_case_small_words_lowercase_in_middle():
+    assert title_case("lord of the rings") == "Lord of the Rings"
+
+
+def test_title_case_small_word_capitalised_at_start_and_end():
+    assert title_case("a tale of a city") == "A Tale of a City"
+    assert title_case("day of the a") == "Day of the A"
+
+
 def test_reverse_words():
     assert reverse_words("a b c") == "c b a"
