@@ -1,7 +1,9 @@
 import datetime as dt
+import doctest
 
 import pytest
 
+from sandboxapp import dates
 from sandboxapp.dates import (
     add_business_days,
     business_days_between,
@@ -9,6 +11,11 @@ from sandboxapp.dates import (
     iso_week,
     parse_duration,
 )
+
+
+def test_dates_doctests():
+    results = doctest.testmod(dates, verbose=False)
+    assert results.failed == 0
 
 
 @pytest.mark.parametrize("text,seconds", [("1h", 3600), ("1h30m", 5400), ("45s", 45), ("2m5s", 125)])

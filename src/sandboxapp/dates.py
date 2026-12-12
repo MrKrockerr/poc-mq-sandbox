@@ -12,6 +12,11 @@ def parse_duration(text: str) -> int:
     """Parse strings like '1h30m' or '45s' into seconds.
 
     Raises ValueError for empty, negative, or malformed input (e.g. '1x', 'h1').
+
+    >>> parse_duration("1h30m")
+    5400
+    >>> parse_duration("45s")
+    45
     """
     if not text:
         raise ValueError("duration string must not be empty")
@@ -23,7 +28,12 @@ def parse_duration(text: str) -> int:
 def business_days_between(
     start: dt.date, end: dt.date, holidays: Optional[Iterable[dt.date]] = None
 ) -> int:
-    """Count Monday-Friday days in [start, end), excluding any dates in `holidays`."""
+    """Count Monday-Friday days in [start, end), excluding any dates in `holidays`.
+
+    >>> import datetime as dt
+    >>> business_days_between(dt.date(2026, 12, 14), dt.date(2026, 12, 21))
+    5
+    """
     excluded = set(holidays) if holidays is not None else set()
     days = 0
     current = start
@@ -38,6 +48,11 @@ def humanize_duration(seconds: int) -> str:
     """Format a duration in seconds as a short string, e.g. '1h 30m', '45s', '2d 3h'.
 
     Shows the two largest non-zero units. Raises ValueError for negative input.
+
+    >>> humanize_duration(5400)
+    '1h 30m'
+    >>> humanize_duration(0)
+    '0s'
     """
     if seconds < 0:
         raise ValueError("duration must be non-negative")
@@ -59,13 +74,22 @@ def iso_week(day: dt.date) -> tuple:
     Pairing the week number with the ISO year (rather than `day.year`) avoids
     off-by-one-year bugs at year boundaries, e.g. 2027-01-01 falls in ISO
     week 53 of 2026, not week 53 of 2027.
+
+    >>> import datetime as dt
+    >>> iso_week(dt.date(2026, 12, 14))
+    (2026, 51)
     """
     iso_year, week, _ = day.isocalendar()
     return (iso_year, week)
 
 
 def add_business_days(start: dt.date, n: int) -> dt.date:
-    """Move forward n business days from start."""
+    """Move forward n business days from start.
+
+    >>> import datetime as dt
+    >>> add_business_days(dt.date(2026, 12, 18), 1)
+    datetime.date(2026, 12, 21)
+    """
     current = start
     while n > 0:
         current += dt.timedelta(days=1)
