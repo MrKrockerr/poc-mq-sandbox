@@ -54,6 +54,11 @@ class Inventory:
         )
         return total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
+    def search(self, prefix: str) -> list[str]:
+        """Return item names (sorted) whose name starts with `prefix`, case-insensitively."""
+        prefix_lower = prefix.lower()
+        return sorted(n for n in self.items if n.lower().startswith(prefix_lower))
+
     def low_stock(self) -> list[str]:
         return sorted(
             n
