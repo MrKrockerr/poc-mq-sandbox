@@ -171,3 +171,45 @@ def test_add_existing_item_keeps_threshold_when_not_given():
     inv.set_low_stock_threshold("apple", 1)
     inv.add("apple", 0.5, 1)
     assert inv.items["apple"].low_stock_threshold == 1
+
+
+def test_merge_sums_quantities_of_shared_item():
+    inv = make()
+    other = Inventory()
+    other.add("apple", 0.5, 4)
+    inv.merge(other)
+    assert inv.quantity("apple") == 14
+
+
+def test_merge_adds_new_item_from_other():
+    inv = make()
+    other = Inventory()
+    other.add("kiwi", 2.0, 3)
+    inv.merge(other)
+    assert inv.quantity("kiwi") == 3
+    assert inv.items["kiwi"].price == 2.0
+
+
+def test_merge_price_conflict_raises():
+    inv = make()
+    other = Inventory()
+    other.add("apple", 0.75, 1)
+    with pytest.raises(ValueError):
+        inv.merge(other)
+
+
+def test_merge_price_conflict_leaves_inventory_unchanged():
+    inv = make()
+    other = Inventory()
+    other.add("apple", 0.75, 1)
+    with pytest.raises(ValueError):
+        inv.merge(other)
+    assert inv.quantity("apple") == 10
+
+
+def test_merge_does_not_mutate_other():
+    inv = make()
+    other = Inventory()
+    other.add("apple", 0.5, 4)
+    inv.merge(other)
+    assert other.quantity("apple") == 4
