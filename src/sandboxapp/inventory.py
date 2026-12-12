@@ -61,6 +61,27 @@ class Inventory:
             if i.quantity < (i.low_stock_threshold if i.low_stock_threshold is not None else self.low_stock_threshold)
         )
 
+    def merge(self, other: "Inventory") -> None:
+        """Merge `other` into this inventory, summing quantities.
+
+        Raises ValueError if an item exists in both with a different price,
+        before any changes are applied.
+        """
+        for name, item in other.items.items():
+            existing = self.items.get(name)
+            if existing is not None and existing.price != item.price:
+                raise ValueError(
+                    f"price conflict for '{name}': {existing.price} != {item.price}"
+                )
+        for name, item in other.items.items():
+            existing = self.items.get(name)
+            if existing is not None:
+                existing.quantity += item.quantity
+            else:
+                self.items[name] = Item(
+                    name, item.price, item.quantity, item.low_stock_threshold
+                )
+
     def to_dict(self) -> dict:
         return {
             "items": {
