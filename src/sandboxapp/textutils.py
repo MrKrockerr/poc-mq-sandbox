@@ -38,9 +38,23 @@ def word_count(text: str) -> int:
     return len(stripped.split())
 
 
+_SMALL_WORDS = {"a", "of", "the"}
+
+
 def title_case(text: str) -> str:
-    """Capitalise the first letter of every word."""
-    return " ".join(w[:1].upper() + w[1:].lower() for w in text.split())
+    """Capitalise the first letter of every word, keeping small words
+    ('a', 'of', 'the') lowercase unless they are the first or last word.
+    """
+    words = text.split()
+    last = len(words) - 1
+    result = []
+    for i, w in enumerate(words):
+        lowered = w.lower()
+        if i not in (0, last) and lowered in _SMALL_WORDS:
+            result.append(lowered)
+        else:
+            result.append(lowered[:1].upper() + lowered[1:])
+    return " ".join(result)
 
 
 def reverse_words(text: str) -> str:
