@@ -51,3 +51,19 @@ def test_requires_command():
 def test_unknown_command():
     with pytest.raises(SystemExit):
         main(["nope"])
+
+
+def test_wordcount_missing_file(tmp_path, capsys):
+    missing = tmp_path / "missing.txt"
+    assert main(["wordcount", str(missing)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert str(missing) in captured.err
+
+
+def test_stats_missing_file(tmp_path, capsys):
+    missing = tmp_path / "missing.txt"
+    assert main(["stats", str(missing)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert str(missing) in captured.err

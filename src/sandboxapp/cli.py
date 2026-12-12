@@ -19,7 +19,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "wordcount":
-        text = Path(args.file).read_text(encoding="utf-8")
+        try:
+            text = Path(args.file).read_text(encoding="utf-8")
+        except (FileNotFoundError, IsADirectoryError):
+            print(f"sandboxapp: no such file: {args.file}", file=sys.stderr)
+            return 2
         count = word_count(text)
         if args.json:
             print(json.dumps({"words": count}))
@@ -27,7 +31,11 @@ def main(argv: list[str] | None = None) -> int:
             print(count)
         return 0
     if args.command == "stats":
-        text = Path(args.file).read_text(encoding="utf-8")
+        try:
+            text = Path(args.file).read_text(encoding="utf-8")
+        except (FileNotFoundError, IsADirectoryError):
+            print(f"sandboxapp: no such file: {args.file}", file=sys.stderr)
+            return 2
         print(f"words: {word_count(text)}")
         print(f"lines: {len(text.splitlines())}")
         print(f"chars: {len(text)}")
