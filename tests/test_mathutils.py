@@ -26,6 +26,15 @@ def test_mean_empty_raises():
         mean([])
 
 
+def test_mean_generator():
+    assert mean(x for x in [1, 2, 3, 4]) == 2.5
+
+
+def test_mean_empty_generator_raises():
+    with pytest.raises(ValueError):
+        mean(x for x in [])
+
+
 def test_median_odd():
     assert median([3, 1, 2]) == 2
 

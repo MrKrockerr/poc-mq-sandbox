@@ -10,11 +10,16 @@ def clamp(value: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, value))
 
 
-def mean(values: list[float]) -> float:
-    """Arithmetic mean of a non-empty list."""
-    if not values:
-        raise ValueError("mean of empty list")
-    return sum(values) / len(values)
+def mean(values: Iterable[float]) -> float:
+    """Arithmetic mean of a non-empty iterable (incl. generators)."""
+    total = 0.0
+    count = 0
+    for v in values:
+        total += v
+        count += 1
+    if count == 0:
+        raise ValueError("mean of empty iterable")
+    return total / count
 
 
 def median(values: list[float]) -> float:
