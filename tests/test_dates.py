@@ -62,7 +62,23 @@ def test_business_days_no_holidays_defaults_to_none():
 
 
 def test_iso_week():
-    assert iso_week(dt.date(2026, 12, 14)) == 51
+    assert iso_week(dt.date(2026, 12, 14)) == (2026, 51)
+
+
+def test_iso_week_year_end_boundary():
+    # 2026-12-31 is the Thursday of ISO week 53 of 2026 (2026 is a 53-week year).
+    assert iso_week(dt.date(2026, 12, 31)) == (2026, 53)
+
+
+def test_iso_week_new_year_day_belongs_to_prior_iso_year():
+    # 2027-01-01 falls in the same ISO week as 2026-12-31: week 53 of 2026,
+    # not week 53 (or 1) of 2027.
+    assert iso_week(dt.date(2027, 1, 1)) == (2026, 53)
+
+
+def test_iso_week_early_january_belongs_to_prior_iso_year():
+    # 2022-01-01 is a Saturday, belonging to ISO week 52 of 2021.
+    assert iso_week(dt.date(2022, 1, 1)) == (2021, 52)
 
 
 def test_add_business_days_skips_weekend():
