@@ -38,6 +38,32 @@ def test_slugify(text, expected):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "already-a-slug",
+        "Hello World",
+        "--Hello--",
+        "Café déjà vu",
+        "Ñandú",
+        "a -- b!! c",
+        "   ---   ",
+        "123 456",
+        "ALL CAPS!!!",
+        "emoji 🎉 party 🚀",
+        "münchen straße",
+        "a-a-a---a",
+        "日本語 text",
+        "Mixed_Case-With.Dots",
+    ],
+)
+def test_slugify_is_idempotent(text):
+    once = slugify(text)
+    twice = slugify(once)
+    assert twice == once
+
+
+@pytest.mark.parametrize(
     "text,width,word_boundary,expected",
     [
         ("abc", 10, False, "abc"),
