@@ -53,9 +53,15 @@ def humanize_duration(seconds: int) -> str:
     return " ".join(parts[:2])
 
 
-def iso_week(day: dt.date) -> int:
-    """ISO week number of a date."""
-    return day.isocalendar()[1]
+def iso_week(day: dt.date) -> tuple:
+    """Return (ISO year, ISO week number) for a date.
+
+    Pairing the week number with the ISO year (rather than `day.year`) avoids
+    off-by-one-year bugs at year boundaries, e.g. 2027-01-01 falls in ISO
+    week 53 of 2026, not week 53 of 2027.
+    """
+    iso_year, week, _ = day.isocalendar()
+    return (iso_year, week)
 
 
 def add_business_days(start: dt.date, n: int) -> dt.date:
