@@ -33,10 +33,10 @@ def median(values: list[float]) -> float:
     return ordered[mid]
 
 
-def safe_div(a: float, b: float) -> float | None:
-    """Divide a by b, returning None on division by zero."""
+def safe_div(a: float, b: float, default: float | None = None) -> float | None:
+    """Divide a by b, returning default (None unless given) on division by zero."""
     if b == 0:
-        return None
+        return default
     return a / b
 
 

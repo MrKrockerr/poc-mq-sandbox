@@ -56,6 +56,11 @@ def test_safe_div_by_zero():
     assert safe_div(1, 0) is None
 
 
+def test_safe_div_by_zero_with_default():
+    assert safe_div(1, 0, default=0) == 0
+    assert safe_div(1, 0, default=-1) == -1
+
+
 @pytest.mark.parametrize(
     "n,expected",
     [
