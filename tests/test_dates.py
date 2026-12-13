@@ -18,12 +18,24 @@ def test_dates_doctests():
     assert results.failed == 0
 
 
-@pytest.mark.parametrize("text,seconds", [("1h", 3600), ("1h30m", 5400), ("45s", 45), ("2m5s", 125)])
+@pytest.mark.parametrize(
+    "text,seconds",
+    [
+        ("1h", 3600),
+        ("1h30m", 5400),
+        ("45s", 45),
+        ("2m5s", 125),
+        ("1d", 86400),
+        ("1w", 604800),
+        ("2w3d", 1468800),
+        ("1w2d3h4m5s", 788645),
+    ],
+)
 def test_parse_duration(text, seconds):
     assert parse_duration(text) == seconds
 
 
-@pytest.mark.parametrize("text", ["", "1x", "h1", "-1h", "1h-30m", "abc", " 1h"])
+@pytest.mark.parametrize("text", ["", "1x", "h1", "-1h", "1h-30m", "abc", " 1h", "1y"])
 def test_parse_duration_invalid_raises(text):
     with pytest.raises(ValueError):
         parse_duration(text)
