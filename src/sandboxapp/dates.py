@@ -4,12 +4,12 @@ import datetime as dt
 import re
 from typing import Iterable, Optional
 
-_UNITS = {"h": 3600, "m": 60, "s": 1}
-_DURATION_RE = re.compile(r"(\d+[hms])+")
+_UNITS = {"w": 604800, "d": 86400, "h": 3600, "m": 60, "s": 1}
+_DURATION_RE = re.compile(r"(\d+[wdhms])+")
 
 
 def parse_duration(text: str) -> int:
-    """Parse strings like '1h30m' or '45s' into seconds.
+    """Parse strings like '1h30m', '45s', or '2w3d' into seconds.
 
     Raises ValueError for empty, negative, or malformed input (e.g. '1x', 'h1').
 
@@ -17,12 +17,14 @@ def parse_duration(text: str) -> int:
     5400
     >>> parse_duration("45s")
     45
+    >>> parse_duration("2w3d")
+    1468800
     """
     if not text:
         raise ValueError("duration string must not be empty")
     if not _DURATION_RE.fullmatch(text):
-        raise ValueError(f"invalid duration string: {text!r}; expected a format like '1h30m45s'")
-    return sum(int(n) * _UNITS[u] for n, u in re.findall(r"(\d+)([hms])", text))
+        raise ValueError(f"invalid duration string: {text!r}; expected a format like '2w3d1h30m45s'")
+    return sum(int(n) * _UNITS[u] for n, u in re.findall(r"(\d+)([wdhms])", text))
 
 
 def business_days_between(
