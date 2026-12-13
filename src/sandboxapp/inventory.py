@@ -37,11 +37,13 @@ class Inventory:
         self.items[name].low_stock_threshold = threshold
 
     def remove(self, name: str, quantity: int = 1) -> None:
-        if quantity > self.quantity(name):
+        current = self.quantity(name)
+        if quantity > current:
             raise ValueError(
-                f"cannot remove {quantity} of '{name}'; only {self.quantity(name)} in stock"
+                f"cannot remove {quantity} of '{name}'; only {current} in stock"
             )
-        self.items[name].quantity -= quantity
+        if name in self.items:
+            self.items[name].quantity -= quantity
 
     def quantity(self, name: str) -> int:
         item = self.items.get(name)

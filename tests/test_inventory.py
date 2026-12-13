@@ -57,6 +57,19 @@ def test_quantity_missing_is_zero():
     assert make().quantity("kiwi") == 0
 
 
+def test_remove_zero_of_missing_item_is_noop():
+    inv = Inventory()
+    inv.remove("ghost", 0)
+    assert inv.quantity("ghost") == 0
+    assert "ghost" not in inv.items
+
+
+def test_remove_zero_of_existing_item_leaves_quantity_unchanged():
+    inv = make()
+    inv.remove("apple", 0)
+    assert inv.quantity("apple") == 10
+
+
 def test_total_value():
     assert make().total_value() == Decimal("7.00")
 
@@ -124,6 +137,18 @@ def test_from_dict_missing_key_raises():
 def test_from_dict_extra_key_raises():
     with pytest.raises(ValueError):
         Inventory.from_dict({"items": {}, "low_stock_threshold": 5, "extra": 1})
+
+
+def test_from_dict_non_dict_raises():
+    with pytest.raises(ValueError):
+        Inventory.from_dict(["items", "low_stock_threshold"])
+
+
+def test_from_dict_item_data_not_dict_raises():
+    with pytest.raises(ValueError):
+        Inventory.from_dict(
+            {"items": {"apple": "not-a-dict"}, "low_stock_threshold": 5}
+        )
 
 
 def test_from_dict_invalid_item_raises():
