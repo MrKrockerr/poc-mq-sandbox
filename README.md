@@ -15,6 +15,51 @@ python -m pip install -e '.[test]'
 python -m pytest
 ```
 
+## CLI usage
+
+Installing the package (`pip install -e .`) provides a `sandboxapp` command
+(equivalently: `python -m sandboxapp.cli`). It has two subcommands,
+`wordcount` and `stats`.
+
+Given a file `notes.txt` containing:
+
+```
+one two three
+four five
+```
+
+`wordcount` prints the word count:
+
+```bash
+$ sandboxapp wordcount notes.txt
+5
+```
+
+Pass `--json` for machine-readable output:
+
+```bash
+$ sandboxapp wordcount notes.txt --json
+{"words": 5}
+```
+
+`stats` prints word, line, and character counts:
+
+```bash
+$ sandboxapp stats notes.txt
+words: 5
+lines: 2
+chars: 24
+```
+
+A missing file prints an error to stderr and exits with status 2:
+
+```bash
+$ sandboxapp wordcount missing.txt
+sandboxapp: no such file: missing.txt
+$ echo $?
+2
+```
+
 ## Status
 
 Sandbox for a merge-queue throughput POC (December 2026).
